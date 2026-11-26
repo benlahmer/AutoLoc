@@ -1,5 +1,8 @@
+
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -44,7 +47,8 @@ public class Vehicule {
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
 
-    // ⬇️ ManyToMany : Vehicule ↔ Equipement
+    // Relation ManyToMany avec Equipement
+    // Vehicule est le côté propriétaire
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "vehicule_equipement",
@@ -53,12 +57,34 @@ public class Vehicule {
     )
     private Set<Equipement> equipements = new HashSet<>();
 
-    // ⬇️ ManyToOne : Vehicule → Agence
+    // Relation ManyToOne avec Agence
+    @JsonBackReference("agence-vehicules")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agence_id_agence")
     private Agence agence;
 
-    // ⬇️ OneToMany (inverse) : Vehicule → Maintenance
-    @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    // Relation OneToMany avec Maintenance
+    @JsonIgnore
+    @OneToMany(
+            mappedBy = "vehicule",
+            cascade = CascadeType.PERSIST,
+            fetch = FetchType.LAZY
+    )
     private List<Maintenance> maintenances = new ArrayList<>();
+
+    // Ajouter un équipement : synchroniser les deux côtés
+    public void addEquipement(Equipement equipement) {
+        if (equipement != null) {
+            this.equipements.add(equipement);
+            equipement.getVehicules().add(this);
+        }
+    }
+
+    // Retirer un équipement : synchroniser les deux côtés
+    public void removeEquipement(Equipement equipement) {
+        if (equipement != null) {
+            this.equipements.remove(equipement);
+            equipement.getVehicules().remove(this);
+        }
+    }
 }

@@ -5,11 +5,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
 
 @Entity
 @Table(name = "contrat")
@@ -31,14 +31,69 @@ public class Contrat {
 
     @Column(nullable = false)
     private Boolean valide;
-    @OneToMany(mappedBy = "contrat", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+
+    // Un contrat possède plusieurs paiements
+    @OneToMany(
+            mappedBy = "contrat",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
     private List<Paiement> paiements = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agence_id_agence")
     private Agence agence;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "reservation_id_reservation")
+    // Un contrat est associé à une seule réservation
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "reservation_id_reservation",
+            unique = true
+    )
     private Reservation reservation;
+
+    // Ajouter un paiement
+    public void addPaiement(Paiement paiement) {
+
+        if (paiement == null) {
+            throw new IllegalArgumentException(
+                    "Le paiement ne peut pas être null."
+            );
+        }
+
+        if (paiements == null) {
+            paiements = new ArrayList<>();
+        }
+
+        if (paiements.contains(paiement)) {
+            throw new IllegalStateException(
+                    "Ce paiement existe déjà dans le contrat."
+            );
+        }
+
+        if (paiement.getContrat() != null
+                && paiement.getContrat() != this) {
+            throw new IllegalStateException(
+                    "Ce paiement appartient déjà à un autre contrat."
+            );
+        }
+
+        paiements.add(paiement);
+        paiement.setContrat(this);
+    }
+
+    // Retirer un paiement
+    public void removePaiement(Paiement paiement) {
+
+        if (paiement == null || paiements == null
+                || !paiements.contains(paiement)) {
+            throw new IllegalStateException(
+                    "Ce paiement n'appartient pas à ce contrat."
+            );
+        }
+
+        paiements.remove(paiement);
+        paiement.setContrat(null);
+    }
 }
