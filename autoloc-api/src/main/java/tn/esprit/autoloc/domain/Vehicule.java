@@ -47,16 +47,16 @@ public class Vehicule {
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
 
-    // Relation ManyToMany avec Equipement
-    // Vehicule est le côté propriétaire
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.PERSIST
+    )
     @JoinTable(
             name = "vehicule_equipement",
             joinColumns = @JoinColumn(name = "vehicule_id_vehicule"),
             inverseJoinColumns = @JoinColumn(name = "equipement_id_equipement")
     )
     private Set<Equipement> equipements = new HashSet<>();
-
     // Relation ManyToOne avec Agence
     @JsonBackReference("agence-vehicules")
     @ManyToOne(fetch = FetchType.LAZY)

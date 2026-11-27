@@ -1,3 +1,4 @@
+
 package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.*;
@@ -41,6 +42,7 @@ public class Contrat {
     )
     private List<Paiement> paiements = new ArrayList<>();
 
+    // Un contrat appartient à une agence
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agence_id_agence")
     private Agence agence;
@@ -52,6 +54,27 @@ public class Contrat {
             unique = true
     )
     private Reservation reservation;
+
+    // Synchroniser la relation OneToOne
+    public void setReservation(Reservation reservation) {
+
+        if (this.reservation == reservation) {
+            return;
+        }
+
+        Reservation ancienneReservation = this.reservation;
+        this.reservation = reservation;
+
+        if (ancienneReservation != null
+                && ancienneReservation.getContrat() == this) {
+            ancienneReservation.setContrat(null);
+        }
+
+        if (reservation != null
+                && reservation.getContrat() != this) {
+            reservation.setContrat(this);
+        }
+    }
 
     // Ajouter un paiement
     public void addPaiement(Paiement paiement) {

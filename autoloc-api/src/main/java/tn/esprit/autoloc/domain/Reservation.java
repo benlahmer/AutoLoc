@@ -1,5 +1,7 @@
+
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -38,4 +40,27 @@ public class Reservation {
     @JoinColumn(name = "client_id_client")
     private Client client;
 
+    // Côté inverse de la relation OneToOne
+    @OneToOne(mappedBy = "reservation", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Contrat contrat;
+
+    // Synchroniser la relation avec Contrat
+    public void setContrat(Contrat contrat) {
+        if (this.contrat == contrat) {
+            return;
+        }
+
+        Contrat ancienContrat = this.contrat;
+        this.contrat = contrat;
+
+        if (ancienContrat != null
+                && ancienContrat.getReservation() == this) {
+            ancienContrat.setReservation(null);
+        }
+
+        if (contrat != null && contrat.getReservation() != this) {
+            contrat.setReservation(this);
+        }
+    }
 }
