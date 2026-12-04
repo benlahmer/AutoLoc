@@ -8,7 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import jakarta.persistence.OneToMany;
+import tn.esprit.autoloc.domain.Reservation;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -87,4 +88,7 @@ public class Vehicule {
             equipement.getVehicules().remove(this);
         }
     }
+    @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST,
+            fetch = FetchType.LAZY)
+    private List<Reservation> reservations = new ArrayList<>();
 }
