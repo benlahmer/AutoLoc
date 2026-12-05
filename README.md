@@ -16,3 +16,15 @@ Voici les différents acteurs du système et leurs rôles :
 *   **Framework** : Spring Boot, Spring Data JPA, Spring MVC
 *   **Base de données** : MySQL (développement), H2 (tests)
 *   **Outils** : IntelliJ IDEA Ultimate, Postman, Git/GitHub
+
+# Atelier Vehicule_DTO_Validator_Keywords
+
+## Questions de réflexion
+
+### Q2. Pourquoi utiliser le Mapper dans le Service plutôt que dans le Controller ?
+
+Le mapping entre les entités et les DTO doit être effectué dans la couche Service afin de respecter l'architecture en couches. Cela permet également de convertir les données pendant que le contexte de persistance est encore ouvert et d'éviter les erreurs LazyInitializationException.
+
+### Q3. Pourquoi utiliser les annotations de validation dans le DTO plutôt que dans l'entité ?
+
+Les validations sont placées dans le DTO pour contrôler les données reçues depuis l'utilisateur sans imposer les mêmes contraintes à l'entité métier. Cela sépare la validation des entrées de la logique de persistance et rend l'application plus flexible.
