@@ -20,8 +20,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class vehiculeServices implements IVehiculeServices {
-
+public class VehiculeServices implements IVehiculeServices {
     private final IVehiculeRepository vehiculeRepository;
     private final IEquipementRepository equipementRepository;
     private final IReservationRepository reservationRepository;
